@@ -1,404 +1,230 @@
-[README (2).md](https://github.com/user-attachments/files/35540410/README.2.md)
-# 🌱 EcoSort – AI-Powered Waste Management & Community Cleaning Platform
+# 🌱 EcoSort – AI-Powered Waste Management & Sustainability Platform
 
-> **WeMakeDevs × Flagsmith Experimentation Hackathon 2026 · Track 01 – Test Something Real**
-> We stopped guessing which AI scanner result helps people dispose of waste correctly, and started **testing it** with a real A/B experiment powered by **Flagsmith Experimentation**. → [Jump to the experiment](#-experimentation--ab-testing)
+**Making waste segregation smarter and environmental action more accessible.**
 
-🔗 **Live app:** https://ecosort-v1.vercel.app/
-🎥 **Demo video:** _add your video link here_
+EcoSort is an AI-powered environmental platform designed to encourage responsible waste management through intelligent waste identification, community participation, and gamified sustainability initiatives.
 
-A full-stack Next.js application that helps people manage waste responsibly, learn recycling, organize community cleaning activities, collaborate with nearby people, and earn reward points for environmental contributions.
+The platform combines AI-based waste classification with community-driven environmental activities to make sustainable living easier, more engaging, and actionable.
 
 ---
 
-## 🧪 Experimentation / A/B Testing
+## 🚀 Key Features
 
-### The question
-When someone scans waste with EcoSort's AI scanner, does showing **disposal instructions right on the result card** help them actually dispose of it correctly, or is a simple result with a link to the guide enough?
+### 1. AI Waste Scanner
+- Upload or capture an image of waste for identification.
+- Uses Google Gemini Vision for AI-based waste classification.
+- Identifies waste categories and recommends appropriate disposal bins.
+- Provides recyclability information and classification confidence.
+- Maintains scan history and supports reward points.
 
-### Hypothesis
-> Showing disposal instructions directly with the AI scan result (**enhanced**) will increase the number of users who confirm correct disposal, compared to the **basic** result.
+### 2. Eco Community
+- Create and join environmental communities.
+- Support public and private groups.
+- Share discussions, announcements, and updates.
+- Encourage collective environmental responsibility.
 
-### Experiment design
+### 3. Community Cleaning Drives
+- Create and participate in cleaning drives.
+- Manage event registrations and attendance.
+- Submit before-and-after evidence.
+- Support organizer verification and reward distribution.
 
-| | Control — `basic` | Variant_1 — `enhanced` |
-|---|---|---|
-| Waste name, category, bin, recyclable | ✅ | ✅ |
-| Inline disposal instructions | ❌ | ✅ (2–3 lines) |
-| Disposal guide button | ✅ "View Disposal Guide →" | ✅ "View Full Disposal Guide →" |
-| "I disposed of it correctly ✓" button | ✅ | ✅ |
+### 4. Gamification & Rewards
+- Earn points through environmental activities.
+- Participate in challenges.
+- Unlock badges and achievements.
+- View individual and community leaderboards.
+- Explore available rewards.
 
-### Flagsmith configuration
+### 5. Nearby Environmental Activities
+- Discover nearby communities and cleaning events.
+- Search using location or city.
+- View activities based on geographical proximity.
+- Map functionality depends on Google Maps API configuration.
 
-| Setting | Value |
-|---------|-------|
-| Experiment | EcoSort Scanner Experience |
-| Feature flag | `scanner_experiment` (multivariate) |
-| Control value | `"basic"` |
-| Variation value | `"enhanced"` |
-| Primary metric | `disposal_confirmed` (Occurrence, higher is better) |
-| Traffic split | 50% / 50% |
-| SDK | `@flagsmith/flagsmith` v12.6.0 (JavaScript) |
+### 6. Recycling Education
+- Learn about waste segregation and recycling.
+- Explore composting and e-waste awareness.
+- Access educational guides and quizzes.
 
-### Why `disposal_confirmed` and not "guide opened"?
-The enhanced variant already shows instructions inline, so users may open the full guide *less* even when the experience is *better*. Measuring "guide opened" would unfairly penalise it. `disposal_confirmed` measures what we actually care about: **did the user dispose of the waste correctly?**
-
-### How it works
-
-```
-User scans waste
-  → flagsmith.identify(userId)                        // Supabase UUID or anonymous UUID
-  → flagsmith.getExperimentFlag('scanner_experiment')  // gets variant AND records exposure
-  → result card renders "basic" or "enhanced"
-  → user clicks "I disposed of it correctly ✓"
-  → flagsmith.trackEvent('disposal_confirmed')         // conversion
-  → page hidden → flagsmith.flushEvents()              // no events lost
-```
-
-1. **Identity** — Logged-in users are identified by their Supabase UUID. Anonymous users get a persistent random UUID stored in `localStorage` (`ecosort_anon_id`). No PII (email, name) is ever sent to Flagsmith.
-2. **Exposure** — `flagsmith.getExperimentFlag('scanner_experiment')` evaluates the flag **and** records the exposure in one call ([official docs](https://docs.flagsmith.com/experimentation/run-an-experiment)).
-3. **Conversion** — Clicking "I disposed of it correctly ✓" fires `flagsmith.trackEvent('disposal_confirmed')` (once per scan result).
-4. **Flushing** — A `visibilitychange` listener calls `flagsmith.flushEvents()` when the page is hidden, so events aren't lost on tab close or navigation.
-
-### 📊 Results
-
-> ⚠️ **All experiment traffic below is SIMULATED.** Identities are prefixed `sim-`, and **both variants were given the same 40% conversion probability.** Variant assignment came from Flagsmith, not from the script.
-
-| Variant | Exposures | Conversion rate |
-|---|---|---|
-| Control (`basic`) | 108 | 41.7% |
-| Variant_1 (`enhanced`) | 114 | 37.7% |
-
-- Delta: −9.5%, 95% credible interval **[−39.0%, +20.1%]**
-- Flagsmith shows Control leading with a **74%** chance to be best
-
-**Interpretation:** both rates are close to the 40% used in the simulation, and the credible interval includes zero, so there is **no conclusive winner**. That is the correct result for identical simulated rates, and it proves the exposure → conversion pipeline works end to end. A real product decision needs real user traffic; the experiment keeps running for real users on the live app.
-
-<!-- Drag your Flagsmith screenshots here:
-![Experiment summary](docs/results-summary.png)
-![Analysis table](docs/results-analysis.png)
-![Exposures over time](docs/results-exposures.png)
--->
-
-### 🐛 What we learned while debugging
-The first 205 simulated identities were **enrolled** but recorded **no exposures**. We had been calling `getValue()` followed by `trackExposureEvent()` without the variant value, so Flagsmith couldn't attribute the exposure, and conversions without an exposure don't count. Following the [Flagsmith docs](https://docs.flagsmith.com/experimentation/run-an-experiment), we switched to `getExperimentFlag()`, which evaluates the flag and records the exposure in one call. Exposures and conversions appeared right away. That's why the dashboard shows 427 enrolled but 222 exposures.
-
-### Key files
-
-| File | Purpose |
-|------|---------|
-| `src/lib/flagsmith.ts` | Flagsmith client singleton, identity resolution, event flushing |
-| `src/hooks/useScannerExperiment.ts` | React hook: returns variant + `trackDisposalConfirmed()` |
-| `src/components/scanner/ScanResultCard.tsx` | A/B result card, renders both variants |
-| `src/app/dashboard/scanner/page.tsx` | Scanner page, uses `ScanResultCard` |
-| `scripts/simulate-traffic.mjs` | Simulated traffic script (hackathon demo only) |
-
-### Setting up the experiment in Flagsmith
-
-1. Create a multivariate feature flag `scanner_experiment`: control = `"basic"`, variation = `"enhanced"`
-2. Create a metric `disposal_confirmed` (Occurrence, higher is better)
-3. Create an experiment on `scanner_experiment` with `disposal_confirmed` as the primary metric and a 50/50 split
-4. Launch the experiment
-
-### Running the simulated traffic script
-
-```bash
-# Simulate 200 users (default)
-node --env-file=.env.local scripts/simulate-traffic.mjs 200
-
-# Simulate a custom number
-node --env-file=.env.local scripts/simulate-traffic.mjs 50
-```
-
-> ⚠️ **ALL traffic from this script is simulated.** Every user has an identical 40% conversion probability regardless of variant. Any difference in rates is random chance, not a real treatment effect.
+### 7. Admin Dashboard
+- Manage users and communities.
+- Review submitted activity evidence.
+- Moderate platform content.
+- Monitor points and platform statistics.
 
 ---
 
-## 🌿 Features
+## 🛠️ Technology Stack
 
-### AI Waste Scanner
-- Upload or capture waste images
-- AI classification using Google Gemini Vision
-- Identifies waste type, category, recommended bin, recyclability
-- Confidence scoring with verification prompts
-- Scan history tracking
-- Points awarded per scan (daily limit: 10)
-- **A/B tested result card via Flagsmith** (see above)
-
-### Eco Community
-- Create and join cleaning groups
-- Public and private groups
-- Group discussions and announcements
-- Member management with join requests
-- Environmental goal tracking
-
-### Cleaning Drives
-- Organize local cleanup events
-- Event registration and attendance
-- Before/after evidence submission
-- Organizer verification system
-- Points awarded for participation
-
-### Points & Rewards
-- Gamified contribution system
-- Configurable point values (admin)
-- Achievement badges
-- Daily/weekly challenges
-- Reward redemption
-- Individual and group leaderboards
-
-### Nearby Map
-- Location-based discovery
-- Distance-sorted events and groups
-- Manual location selection
-- City search and filtering
-
-### Recycling Guides
-- Educational content (articles, guides)
-- Waste segregation, recycling, composting, e-waste
-- Points for completed learning activities
-- Daily learning limits
-
-### Admin Dashboard
-- User management with role controls
-- Evidence review and approval
-- Report moderation
-- Point configuration management
-- Platform statistics
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Frontend | Next.js 16, React 19, TypeScript |
-| Styling | Tailwind CSS 4 |
-| Backend | Next.js API Routes (Server-side) |
-| Database | Supabase (PostgreSQL) |
-| Auth | Supabase Auth |
-| AI | Google Gemini 3.5 Flash (Vision) |
-| Experimentation | Flagsmith (@flagsmith/flagsmith v12.6.0) |
-| Icons | Lucide React |
-| Notifications | React Hot Toast |
+| Layer | Technologies |
+|---|---|
+| Frontend | Next.js, React, TypeScript |
+| Styling | Tailwind CSS |
+| Backend | Next.js API Routes |
+| Database | Supabase PostgreSQL |
+| Authentication | Supabase Auth |
+| AI Integration | Google Gemini Vision |
+| Location Services | Google Maps API (optional) |
 | Deployment | Vercel |
 
 ---
 
-## 📦 Installation
+## 📋 Prerequisites
 
-### Prerequisites
-- Node.js 20.6+ and npm (20.6+ needed for `--env-file` in the simulation script)
-- A Supabase project (free tier works)
-- Google Gemini API key (for AI Scanner)
-- Flagsmith account with Experimentation enabled
-- Google Maps API key (optional, for interactive maps)
+Before running EcoSort locally, ensure you have:
 
-### 1. Clone & Install
+- **Node.js:** Version 20.6 or later (LTS recommended).
+- **npm:** Installed with Node.js.
+- **Git:** For cloning the repository.
+- **Supabase account:** Required for authentication and database functionality.
+- **Google AI Studio API key:** Required for AI waste scanning.
+
+---
+
+## ⚙️ Installation & Setup
+
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/OM-Dot-com/Ecosort-v1.git
+git clone https://github.com/PayalChaurasia/Ecosort-v1.git
+```
+
+### 2. Navigate to the Project Directory
+
+```bash
 cd Ecosort-v1
+```
+
+### 3. Install Dependencies
+
+```bash
 npm install
 ```
 
-### 2. Set Up Supabase
+### 4. Configure Environment Variables
 
-1. Create a new project at [supabase.com](https://supabase.com)
-2. Go to **SQL Editor** and paste the contents of `supabase/schema.sql`
-3. Click **Run** to create all tables, RLS policies, and seed data
-4. Go to **Authentication > Providers** and ensure Email provider is enabled
-5. Go to **Settings > API** to find your credentials
+Create a file named `.env.local` in the root directory of the project.
 
-### 3. Configure Environment Variables
-
-```bash
-cp .env.local.example .env.local
-```
-
-Edit `.env.local` with your credentials:
+Add the following environment variables:
 
 ```env
-# Supabase (required)
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+# Supabase Configuration
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
 
-# Google Gemini AI (required for AI Scanner)
-GEMINI_API_KEY=your-gemini-api-key
+# Google Gemini AI
+GEMINI_API_KEY=
 
-# Google Maps (optional - for interactive map view)
-NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=your-maps-api-key
-
-# App URL
+# Optional Configuration
+NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
 NEXT_PUBLIC_APP_URL=http://localhost:3000
-
-# Flagsmith (A/B Experimentation)
-NEXT_PUBLIC_FLAGSMITH_ENVIRONMENT_KEY=your-flagsmith-client-side-environment-key
+NEXT_PUBLIC_FLAGSMITH_ENVIRONMENT_KEY=
 ```
 
-#### Getting API Keys
+Replace the empty values with your actual credentials.
 
-**Supabase:**
-- URL & Anon Key: Settings > API > Project URL & anon/public key
-- Service Role Key: Settings > API > service_role key (keep secret!)
+### Environment Variable Reference
 
-**Google Gemini API:**
-- Go to [Google AI Studio](https://aistudio.google.com/apikey)
-- Create an API key
-- The app uses the `gemini-3.5-flash` model
+| Variable | Purpose | Requirement |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | Required |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase public/anonymous key | Required |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-side privileged database operations | Required |
+| `GEMINI_API_KEY` | AI-powered waste image analysis | Required |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Google Maps integration | Optional |
+| `NEXT_PUBLIC_APP_URL` | Application base URL | Optional |
+| `NEXT_PUBLIC_FLAGSMITH_ENVIRONMENT_KEY` | Flagsmith environment configuration | Optional; implementation must be verified |
 
-**Google Maps (Optional):**
-- Go to [Google Cloud Console](https://console.cloud.google.com)
-- Enable Maps JavaScript API and create an API key
-- Without this, the Nearby Map page shows a list view instead
+**Note:** Keep all secret keys private. Never expose the Supabase service-role key or Gemini API key in frontend code or commit them to GitHub.
 
-**Flagsmith (A/B Experimentation):**
-- Sign up at [flagsmith.com](https://www.flagsmith.com)
-- Open your project, select the **Development** environment, then **SDK Keys** → copy the **Client-side Environment Key**
-- See [Experimentation](#-experimentation--ab-testing) above for the full setup
-
-### 4. Run Development Server
+### 5. Start the Development Server
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
+Open your browser and visit:
 
-### 5. Create First Admin User
-
-1. Register a new account via the app
-2. In Supabase SQL Editor, run:
-```sql
-UPDATE public.profiles SET role = 'admin' WHERE email = 'your@email.com';
+```text
+http://localhost:3000
 ```
 
 ---
 
-## 🗄️ Database Schema
+## 🔐 Environment Configuration & Limitations
 
-The database includes 20+ tables with full RLS policies:
+EcoSort may start in development mode without all environment variables configured. However, certain features will not function correctly.
 
-- **profiles** – User profiles with points, stats, roles
-- **groups** – Cleaning groups (public/private)
-- **group_members** – Group membership
-- **group_join_requests** – Private group join requests
-- **group_messages** – Group discussions
-- **cleaning_events** – Cleanup drive events
-- **event_registrations** – Event signups
-- **event_attendance** – Attendance records
-- **cleanup_evidence** – Before/after evidence
-- **waste_scans** – AI scan results
-- **point_transactions** – Points ledger
-- **rewards** / **reward_redemptions** – Rewards system
-- **achievements** / **user_achievements** – Badges
-- **notifications** – In-app notifications
-- **learning_content** / **quiz_attempts** – Educational content
-- **challenges** / **challenge_completions** – Daily/weekly challenges
-- **reports** – Content reporting
-- **point_config** – Admin-configurable point values
+| Missing Configuration | Expected Behaviour |
+|---|---|
+| Supabase URL or public key | Authentication and database features unavailable |
+| Gemini API key | AI scanning API returns an error (HTTP 503) |
+| Google Maps API key | Nearby activities can fall back to a list view |
+| Flagsmith key | Flagsmith-dependent functionality, if implemented, cannot be configured |
 
-All tables have Row Level Security (RLS) enabled with proper policies.
+For full functionality, configure the required environment variables before testing the application.
 
 ---
 
-## 🏗️ Project Structure
+## 📁 Project Structure
 
-```
-src/
-├── app/
-│   ├── api/              # Backend API routes
-│   │   ├── admin/        # Admin operations
-│   │   ├── events/       # Event registration, attendance, evidence
-│   │   ├── groups/       # Group join, leave, messages, requests
-│   │   ├── learn/        # Learning completion
-│   │   ├── points/       # Points queries
-│   │   ├── rewards/      # Reward redemption
-│   │   └── scan/         # AI waste scanning
-│   ├── auth/             # Auth pages (login, register, etc.)
-│   ├── dashboard/        # Protected dashboard pages
-│   │   ├── admin/        # Admin panel
-│   │   ├── community/    # Groups & group detail
-│   │   ├── drives/       # Events & event detail
-│   │   ├── learn/        # Learning content
-│   │   ├── leaderboard/  # Rankings
-│   │   ├── map/          # Nearby activities
-│   │   ├── notifications/# Notification center
-│   │   ├── profile/      # User profile
-│   │   ├── rewards/      # Rewards & challenges
-│   │   └── scanner/      # AI waste scanner
-│   ├── layout.tsx        # Root layout
-│   └── page.tsx          # Landing page
-├── components/
-│   ├── layout/           # Sidebar, TopBar, MobileNav, DashboardLayout
-│   ├── scanner/          # ScanResultCard (A/B experiment variants)
-│   └── ui/               # Reusable components (Avatar, Badge, etc.)
-├── hooks/                # Custom hooks (useAuth, useLocation, useScannerExperiment)
-├── lib/
-│   ├── supabase/         # Supabase client setup
-│   ├── flagsmith.ts      # Flagsmith client singleton
-│   ├── types.ts          # TypeScript interfaces
-│   └── utils.ts          # Utility functions
-└── middleware.ts         # Auth middleware
-scripts/
-└── simulate-traffic.mjs  # Simulated experiment traffic (labelled, sim- identities)
+```text
+Ecosort-v1/
+│
+├── public/                 # Static assets
+│
+├── src/
+│   ├── app/                # Next.js application routes
+│   │   ├── api/            # Backend API routes
+│   │   ├── auth/           # Authentication pages
+│   │   └── dashboard/      # Main application dashboard
+│   │
+│   ├── components/         # Reusable UI components
+│   ├── hooks/              # Custom React hooks
+│   ├── lib/                # Utilities and integrations
+│   └── middleware.ts       # Application middleware
+│
+├── .env.local              # Local environment variables
+├── .gitignore
+├── package.json
+├── README.md
+└── tsconfig.json
 ```
 
----
-
-## 🔒 Security
-
-- **Row Level Security (RLS)** on all Supabase tables
-- **Server-side auth checks** in all API routes
-- **Service role client** only used server-side for privileged operations
-- **Points awarded server-side** only – cannot be manipulated from client
-- **Duplicate prevention** for point awards using reference_id checks
-- **Daily limits** on scans and learning activities
-- **Admin role verification** on all admin API routes
-- **Private group content** restricted to members only
-- **No PII sent to Flagsmith** – only anonymous or Supabase UUIDs
+*The structure above is an overview; individual folders and files may vary.*
 
 ---
 
-## 🚀 Deployment (Vercel)
+## 🛡️ Security
 
-1. Push to GitHub
-2. Import the project in [Vercel](https://vercel.com)
-3. Add all environment variables from `.env.local` (including `NEXT_PUBLIC_FLAGSMITH_ENVIRONMENT_KEY`)
-4. Deploy
-
----
-
-## 📐 Point System
-
-| Action | Points | Daily Limit |
-|--------|--------|-------------|
-| Waste Scan | 5 | 10/day |
-| Participate in Cleanup | 50 | — |
-| Complete Verified Drive | 100 | — |
-| Organize Event | 150 | — |
-| Upload Verified Evidence | 30 | — |
-| Learning Activity | 10 | 5/day |
-| Quiz Completion | 15 | 5/day |
-
-All values are configurable by admins in the Admin > Settings panel.
+- Keep `.env.local` out of version control.
+- Never commit private API keys or service-role credentials.
+- Use environment variables for sensitive configuration.
+- Protect privileged database operations on the server.
+- Configure appropriate Supabase Row Level Security (RLS) policies.
+- Validate user inputs and uploaded files.
 
 ---
 
-## 🎨 Design
+## 🌍 Vision
 
-- **Primary:** Forest Green (#15803d)
-- **Secondary:** Light Green (#22c55e)
-- **Background:** Very Light Green (#f0fdf4)
-- **Accent:** Lime Green (#a3e635)
-- Rounded cards with soft shadows
-- Responsive design (mobile-first)
-- Bottom navigation on mobile, sidebar on desktop
-- Smooth fade-in animations
+EcoSort aims to transform waste management from an individual responsibility into a collaborative environmental movement.
+
+By combining artificial intelligence, community engagement, and rewarding sustainability efforts, the platform encourages people to make environmentally responsible decisions in their everyday lives.
+
+**Small actions. Smarter technology. A cleaner future.**
 
 ---
 
-## License
+## 👩‍💻 Project Information
 
-MIT
+**Project:** EcoSort  
+**Category:** AI & Sustainability  
+**Repository:** [GitHub – EcoSort-v1](https://github.com/PayalChaurasia/Ecosort-v1)  
+**Live Application:** [EcoSort](https://ecosort-v1.vercel.app/)
+
+---
+
+*Built with the goal of making sustainability smarter, simpler, and more collaborative.*
