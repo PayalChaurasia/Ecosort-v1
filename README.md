@@ -1,112 +1,145 @@
-# 🌱 EcoSort – AI-Powered Waste Management & Sustainability Platform
+# 🌱 EcoSort
+### AI-Powered Waste Management & Sustainability Platform
 
-**Making waste segregation smarter and environmental action more accessible.**
-
-EcoSort is an AI-powered environmental platform designed to encourage responsible waste management through intelligent waste identification, community participation, and gamified sustainability initiatives.
-
-The platform combines AI-based waste classification with community-driven environmental activities to make sustainable living easier, more engaging, and actionable.
+<p align="center">
+  <a href="https://ecosort-v1.vercel.app/">
+    <img src="https://img.shields.io/badge/LIVE%20DEMO-Visit%20EcoSort-16A34A?style=for-the-badge" alt="Live Demo"/>
+  </a>
+  <a href="https://github.com/PayalChaurasia/Ecosort-v1">
+    <img src="https://img.shields.io/badge/GitHub-View%20Repository-181717?style=for-the-badge&logo=github" alt="GitHub Repository"/>
+  </a>
+</p>
 
 ---
 
-## 🚀 Key Features
+**Making waste segregation smarter. Making sustainability a community effort.**
 
-### 1. AI Waste Scanner
-- Upload or capture an image of waste for identification.
-- Uses Google Gemini Vision for AI-based waste classification.
-- Identifies waste categories and recommends appropriate disposal bins.
-- Provides recyclability information and classification confidence.
-- Maintains scan history and supports reward points.
+EcoSort is an AI-powered environmental platform designed to make waste management more accessible, interactive, and community-driven.
 
-### 2. Eco Community
+It combines AI-based waste identification, responsible disposal recommendations, environmental communities, and gamified activities to encourage people to take practical steps towards a cleaner and more sustainable future.
+
+Rather than treating waste management as an individual responsibility, EcoSort aims to bring people together through technology and collective environmental action.
+
+---
+
+## ✨ Features
+
+### ♻️ AI Waste Scanner
+Identify waste and understand how to dispose of it responsibly.
+
+- Upload or capture an image of waste.
+- Use Google Gemini Vision for AI-powered image analysis.
+- Identify waste categories.
+- Receive recommended disposal bins.
+- Get recyclability information and confidence scores.
+- Maintain a history of previous scans.
+
+### 🌍 Eco Community
+Connect with people who care about the environment.
+
 - Create and join environmental communities.
 - Support public and private groups.
-- Share discussions, announcements, and updates.
-- Encourage collective environmental responsibility.
+- Share discussions and announcements.
+- Collaborate on sustainability initiatives.
 
-### 3. Community Cleaning Drives
+### 🧹 Community Cleaning Drives
+Turn environmental awareness into real-world action.
+
 - Create and participate in cleaning drives.
-- Manage event registrations and attendance.
-- Submit before-and-after evidence.
-- Support organizer verification and reward distribution.
+- Manage event registrations.
+- Track attendance.
+- Submit before-and-after activity evidence.
+- Support organizer verification and participation rewards.
 
-### 4. Gamification & Rewards
+### 🏆 Rewards & Gamification
+Make sustainable actions more engaging.
+
 - Earn points through environmental activities.
 - Participate in challenges.
 - Unlock badges and achievements.
-- View individual and community leaderboards.
-- Explore available rewards.
+- Explore rewards.
+- Compare individual and community leaderboards.
 
-### 5. Nearby Environmental Activities
-- Discover nearby communities and cleaning events.
-- Search using location or city.
+### 📍 Nearby Activities
+Discover environmental activities around you.
+
+- Explore nearby communities and cleaning events.
+- Search by city or location.
 - View activities based on geographical proximity.
-- Map functionality depends on Google Maps API configuration.
+- Access a list-based experience when map integration is unavailable.
 
-### 6. Recycling Education
-- Learn about waste segregation and recycling.
-- Explore composting and e-waste awareness.
-- Access educational guides and quizzes.
+### 📚 Recycling Guides
+Learn how to manage different types of waste.
 
-### 7. Admin Dashboard
+- Understand waste segregation.
+- Explore recycling and composting.
+- Learn about electronic waste disposal.
+- Improve environmental awareness through educational content and quizzes.
+
+### 🛡️ Admin Dashboard
+Support platform management and moderation.
+
 - Manage users and communities.
 - Review submitted activity evidence.
 - Moderate platform content.
-- Monitor points and platform statistics.
+- Monitor platform activity and statistics.
 
 ---
 
-## 🛠️ Technology Stack
+## 🛠️ Tech Stack
 
-| Layer | Technologies |
+| Category | Technology |
 |---|---|
-| Frontend | Next.js, React, TypeScript |
+| Frontend | Next.js, React |
+| Language | TypeScript |
 | Styling | Tailwind CSS |
 | Backend | Next.js API Routes |
 | Database | Supabase PostgreSQL |
 | Authentication | Supabase Auth |
 | AI Integration | Google Gemini Vision |
-| Location Services | Google Maps API (optional) |
+| Maps | Google Maps API (optional) |
 | Deployment | Vercel |
+| Version Control | Git & GitHub |
 
 ---
 
-## 📋 Prerequisites
+## ⚙️ Getting Started
 
-Before running EcoSort locally, ensure you have:
+Follow these steps to run EcoSort on your local machine.
 
-- **Node.js:** Version 20.6 or later (LTS recommended).
-- **npm:** Installed with Node.js.
-- **Git:** For cloning the repository.
-- **Supabase account:** Required for authentication and database functionality.
-- **Google AI Studio API key:** Required for AI waste scanning.
+### Prerequisites
 
----
+Make sure you have the following installed:
 
-## ⚙️ Installation & Setup
+- [Node.js](https://nodejs.org/) – Version 20.6 or later (LTS recommended).
+- npm – Included with Node.js.
+- [Git](https://git-scm.com/).
+- A Supabase account.
+- A Google AI Studio API key for Gemini.
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/PayalChaurasia/Ecosort-v1.git
 ```
 
-### 2. Navigate to the Project Directory
+### 2. Navigate to the project directory
 
 ```bash
 cd Ecosort-v1
 ```
 
-### 3. Install Dependencies
+### 3. Install dependencies
 
 ```bash
 npm install
 ```
 
-### 4. Configure Environment Variables
+### 4. Configure environment variables
 
 Create a file named `.env.local` in the root directory of the project.
 
-Add the following environment variables:
+Add the following configuration:
 
 ```env
 # Supabase Configuration
@@ -120,26 +153,24 @@ GEMINI_API_KEY=
 # Optional Configuration
 NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=
 NEXT_PUBLIC_APP_URL=http://localhost:3000
-NEXT_PUBLIC_FLAGSMITH_ENVIRONMENT_KEY=
 ```
 
-Replace the empty values with your actual credentials.
+Add your actual credentials to the appropriate variables.
 
-### Environment Variable Reference
+### Environment Variables Explained
 
-| Variable | Purpose | Requirement |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | Required |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase public/anonymous key | Required |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-side privileged database operations | Required |
-| `GEMINI_API_KEY` | AI-powered waste image analysis | Required |
-| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Google Maps integration | Optional |
-| `NEXT_PUBLIC_APP_URL` | Application base URL | Optional |
-| `NEXT_PUBLIC_FLAGSMITH_ENVIRONMENT_KEY` | Flagsmith environment configuration | Optional; implementation must be verified |
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | URL of your Supabase project. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public Supabase key used by the application. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Privileged server-side Supabase key. |
+| `GEMINI_API_KEY` | API key used for AI-powered waste image analysis. |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Optional key for Google Maps functionality. |
+| `NEXT_PUBLIC_APP_URL` | Base URL of the application. |
 
-**Note:** Keep all secret keys private. Never expose the Supabase service-role key or Gemini API key in frontend code or commit them to GitHub.
+**Important:** The Supabase service-role key and Gemini API key must remain private and must never be exposed in client-side code.
 
-### 5. Start the Development Server
+### 5. Start the development server
 
 ```bash
 npm run dev
@@ -151,80 +182,66 @@ Open your browser and visit:
 http://localhost:3000
 ```
 
----
-
-## 🔐 Environment Configuration & Limitations
-
-EcoSort may start in development mode without all environment variables configured. However, certain features will not function correctly.
-
-| Missing Configuration | Expected Behaviour |
-|---|---|
-| Supabase URL or public key | Authentication and database features unavailable |
-| Gemini API key | AI scanning API returns an error (HTTP 503) |
-| Google Maps API key | Nearby activities can fall back to a list view |
-| Flagsmith key | Flagsmith-dependent functionality, if implemented, cannot be configured |
-
-For full functionality, configure the required environment variables before testing the application.
+You should now be able to access the local EcoSort application.
 
 ---
 
-## 📁 Project Structure
+## 🧩 How EcoSort Works
 
-```text
-Ecosort-v1/
-│
-├── public/                 # Static assets
-│
-├── src/
-│   ├── app/                # Next.js application routes
-│   │   ├── api/            # Backend API routes
-│   │   ├── auth/           # Authentication pages
-│   │   └── dashboard/      # Main application dashboard
-│   │
-│   ├── components/         # Reusable UI components
-│   ├── hooks/              # Custom React hooks
-│   ├── lib/                # Utilities and integrations
-│   └── middleware.ts       # Application middleware
-│
-├── .env.local              # Local environment variables
-├── .gitignore
-├── package.json
-├── README.md
-└── tsconfig.json
-```
+The platform brings together three important parts of sustainable waste management:
 
-*The structure above is an overview; individual folders and files may vary.*
+1. **Identify:** AI analyzes uploaded waste images and helps users understand what they are dealing with.
+2. **Act:** Users receive disposal guidance and can participate in environmental communities and cleaning drives.
+3. **Engage:** Points, challenges, badges, and leaderboards encourage continued participation.
+
+The goal is to connect technology with meaningful environmental action.
 
 ---
 
-## 🛡️ Security
+## 🔐 Security & Configuration
 
 - Keep `.env.local` out of version control.
-- Never commit private API keys or service-role credentials.
-- Use environment variables for sensitive configuration.
-- Protect privileged database operations on the server.
+- Never commit private API keys or credentials.
+- Keep privileged database operations on the server.
 - Configure appropriate Supabase Row Level Security (RLS) policies.
 - Validate user inputs and uploaded files.
+- Use secure authentication and authorization practices.
 
 ---
 
-## 🌍 Vision
+## 🚧 Current Limitations & Notes
 
-EcoSort aims to transform waste management from an individual responsibility into a collaborative environmental movement.
-
-By combining artificial intelligence, community engagement, and rewarding sustainability efforts, the platform encourages people to make environmentally responsible decisions in their everyday lives.
-
-**Small actions. Smarter technology. A cleaner future.**
-
----
-
-## 👩‍💻 Project Information
-
-**Project:** EcoSort  
-**Category:** AI & Sustainability  
-**Repository:** [GitHub – EcoSort-v1](https://github.com/PayalChaurasia/Ecosort-v1)  
-**Live Application:** [EcoSort](https://ecosort-v1.vercel.app/)
+- AI scanning requires a valid Gemini API key.
+- Authentication and database functionality require valid Supabase configuration.
+- Nearby map functionality requires a Google Maps API key.
+- Some features may be unavailable until the required services and database configuration are set up.
+- Actual feature availability depends on the current deployment and backend configuration.
 
 ---
 
-*Built with the goal of making sustainability smarter, simpler, and more collaborative.*
+## 🌱 Our Vision
+
+We believe that building a sustainable future starts with small, consistent actions.
+
+EcoSort aims to make those actions easier by combining artificial intelligence, environmental education, community collaboration, and technology-driven engagement.
+
+Our goal is simple: help people make better waste-management decisions and turn individual efforts into collective environmental impact.
+
+**Think smarter. Sort better. Build a greener future.**
+
+---
+
+## 👩‍💻 Project Details
+
+| Detail | Information |
+|---|---|
+| Project Name | EcoSort |
+| Domain | Artificial Intelligence & Sustainability |
+| Live Application | [ecosort-v1.vercel.app](https://ecosort-v1.vercel.app/) |
+| GitHub Repository | [PayalChaurasia/Ecosort-v1](https://github.com/PayalChaurasia/Ecosort-v1) |
+
+---
+
+<p align="center">
+  <b>Built with 💚 for a cleaner and more sustainable tomorrow.</b>
+</p>
