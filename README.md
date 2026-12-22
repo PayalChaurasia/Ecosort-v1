@@ -237,7 +237,7 @@ Our goal is simple: help people make better waste-management decisions and turn 
 |---|---|
 | Project Name | EcoSort |
 | Domain | Artificial Intelligence & Sustainability |
-| Live Application | [ecosort-v1.vercel.app](https://ecosort-v1.vercel.app/) |
+| Live Application | [ecosort-v1.vercel.app](https://ecosort-v1-ofqb.vercel.app/) |
 | GitHub Repository | [PayalChaurasia/Ecosort-v1](https://github.com/PayalChaurasia/Ecosort-v1) |
 
 ---
