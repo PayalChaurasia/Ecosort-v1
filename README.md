@@ -2,7 +2,7 @@
 ### AI-Powered Waste Management & Sustainability Platform
 
 <p align="center">
-  <a href="https://ecosort-v1.vercel.app/">
+  <a href="https://ecosort-v1-ofqb.vercel.app/">
     <img src="https://img.shields.io/badge/LIVE%20DEMO-Visit%20EcoSort-16A34A?style=for-the-badge" alt="Live Demo"/>
   </a>
   <a href="https://github.com/PayalChaurasia/Ecosort-v1">
